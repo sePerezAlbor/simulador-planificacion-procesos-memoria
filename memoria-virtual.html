@@ -206,7 +206,9 @@ const REGLA = {
        'El contador baja 1 por paso y <b>nunca se detiene en 0</b>: si llega ahí, sigue a &minus;1, &minus;2, etc. ' +
        'Sale la de <b>mayor</b> número.',
   LRU: '<b>LRU.</b> Sale la que lleva más tiempo sin usarse. Cada página lleva <i>página(C)</i>: al referenciarse recibe ' +
-       'un valor igual al número de marcos y baja 1 por paso. Sale la de <b>menor</b> número.',
+       'un valor igual al número de marcos y baja 1 por paso. El contador <b>no se detiene en 0</b>: sigue a &minus;1, ' +
+       '&minus;2, etc. (confirmado por el profesor). Sale la de <b>menor</b> número, y nunca hay empate, porque cada ' +
+       'página se referenció en un paso distinto.',
   CLOCK:'<b>Clock.</b> Cada marco tiene un bit de uso (<b>*</b>). El bit se activa <b>solo cuando la página vuelve a aparecer</b>; ' +
        'una página nueva entra con el bit en 0. Al buscar víctima, el puntero salta las que tienen * quitándoles el bit, ' +
        'y reemplaza en el primer marco con bit 0.'

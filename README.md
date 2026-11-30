@@ -110,7 +110,7 @@ Convenciones del curso, que no son las de los libros:
 - Un **fallo** es solo cuando hay que **sacar** una página. Si entra a un marco vacío es una **carga** y no cuenta.
 - **Tasa de fallos** = fallos / número de referencias.
 - En **Óptimo**, cada página lleva `página(D)`: en cuántos pasos vuelve a aparecer. El contador baja 1 por paso y **no se detiene en 0**: una página que ya no se usa queda en 0 y sigue a −1, −2… Salen primero las que están en **0 o en negativo**; entre varias de esas, la de mayor número.
-- En **LRU**, cada página lleva `página(C)`: al referenciarse recibe un valor igual al número de marcos y baja 1 por paso. Sale la de menor número.
+- En **LRU**, cada página lleva `página(C)`: al referenciarse recibe un valor igual al número de marcos y baja 1 por paso. El contador no se detiene en 0, sigue a −1, −2… Sale la de menor número, y nunca hay empates.
 - En **Clock**, el bit de uso se activa **solo cuando la página vuelve a aparecer**; una página nueva entra con el bit en 0.
 
 Como las cargas no cuentan, estos números son **los del libro menos el número de marcos**. Ojo con eso: la anomalía de Belady queda invisible (FIFO da 6 con 3 marcos y 6 con 4, cuando en el libro sería 9 y 10).
