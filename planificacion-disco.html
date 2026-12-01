@@ -92,7 +92,8 @@
     <a href="procesos-memoria.html">Combinado</a>
     <a href="memoria-virtual.html">Memoria virtual</a>
     <a href="planificacion-disco.html" class="activo">Disco</a>
-  </nav>
+      <a href="teoria.html">Teoría</a>
+</nav>
 
   <div class="card">
     <h2>1 &middot; Datos del ejercicio</h2>
@@ -118,10 +119,11 @@
         </select>
       </label>
       <label class="f" id="wrapEmp" hidden>Empate en SSTF
-        <select id="empate" style="min-width:210px">
+        <select id="empate" style="min-width:230px">
+          <option value="llegada">Gana la que lleg&oacute; primero</option>
           <option value="arriba">Gana la de arriba</option>
           <option value="abajo">Gana la de abajo</option>
-          <option value="direccion">Sigue la dirección del brazo</option>
+          <option value="direccion">Sigue la direcci&oacute;n del brazo</option>
         </select>
       </label>
       <label class="chk" id="wrapSalto" hidden>
@@ -193,7 +195,8 @@ const REGLA = {
 };
 
 const EJEMPLOS = [
-  {rot:'D1 · Ejercicio de clase',            x:50, a:[24,16,45,2,78,34]},
+  {rot:'P1 · Profesor · cabezal en 53',      x:53, a:[98,183,37,122,14,124,65]},
+  {rot:'D1 · Ejercicio viejo de clase',      x:50, a:[24,16,45,2,78,34]},
   {rot:'D2 · Empate en SSTF',                x:90, a:[10,35,60,85,95]},
   {rot:'D3 · Todas las solicitudes de un lado', x:20, a:[30,55,70,90]},
   {rot:'D4 · SCAN asc muy distinto de desc', x:70, a:[12,5,88,95,40,61]},
@@ -222,7 +225,10 @@ function ordenVisita(x, A, algo, empate){
         el = cand[0];
       }else{
         const arr = cand.filter(c => c >= pos), aba = cand.filter(c => c < pos);
-        if(empate === 'direccion')
+        if(empate === 'llegada')
+          // gana la que aparece antes en la lista de solicitudes
+          el = cand.reduce((x, y) => A.indexOf(x) <= A.indexOf(y) ? x : y);
+        else if(empate === 'direccion')
           el = (dir > 0) ? (arr.length ? Math.min.apply(null, arr) : Math.max.apply(null, aba))
                          : (aba.length ? Math.max.apply(null, aba) : Math.min.apply(null, arr));
         else if(empate === 'abajo')
@@ -359,8 +365,9 @@ function grafica(s, x, cmax, titulo){
 function pintarRegla(){
   let h = '<div class="critbox">' + REGLA[algoritmo] + '</div>';
   if(algoritmo === 'SSTF')
-    h += '<div class="critbox">Si dos solicitudes quedan <b>a la misma distancia</b>, decide la opción que escojas arriba. ' +
-         'Tu profesor no ha dicho cuál usa, así que vale la pena preguntárselo.</div>';
+    h += '<div class="critbox">Si dos solicitudes quedan <b>a la misma distancia</b>, por defecto gana ' +
+         '<b>la que llegó primero</b>, es decir la que aparece antes en la lista de solicitudes. ' +
+         'Puedes cambiarlo arriba para comparar.</div>';
   if(algoritmo === 'CSCAN')
     h += '<div class="critbox">El <b>salto de regreso</b> va punteado en rojo en la gráfica. Si se suma o no al recorrido ' +
          'total tampoco está confirmado: abajo se muestran los dos valores.</div>';
@@ -466,7 +473,7 @@ document.getElementById('algo').addEventListener('change', e => {
     const e = EJEMPLOS[+i];
     document.getElementById('inicio').value = e.x;
     document.getElementById('pets').value = e.a.join(', ');
-    document.getElementById('cmax').value = 100;
+    document.getElementById('cmax').value = Math.max(100, Math.max.apply(null, e.a));
     simularYRender();
   });
 })();

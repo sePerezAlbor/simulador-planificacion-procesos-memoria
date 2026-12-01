@@ -112,13 +112,14 @@
     <a href="procesos-memoria.html">Combinado</a>
     <a href="memoria-virtual.html" class="activo">Memoria virtual</a>
     <a href="planificacion-disco.html">Disco</a>
-  </nav>
+      <a href="teoria.html">Teoría</a>
+</nav>
 
   <div class="card">
     <h2>1 &middot; Datos del ejercicio</h2>
     <div class="row">
       <label class="f" style="flex:1;min-width:320px">Cadena de referencias
-        <input id="cadena" type="text" value="2, 3, 2, 4, 5, 3, 4, 8, 7, 4, 3, 2">
+        <input id="cadena" type="text" value="2, 3, 5, 6, 2, 6, 8, 2, 5, 7, 8, 4">
       </label>
       <label class="f">Marcos de página
         <input id="marcos" type="number" min="1" max="10" step="1" value="3" style="width:130px">
@@ -137,8 +138,7 @@
       <button id="btnAzar">Generar aleatorio</button>
       <button id="btnSim" class="pri">Simular</button>
     </div>
-    <p class="hint">Separa las páginas con comas o espacios. Un <b>fallo</b> es solo cuando hay que sacar una página;
-      si entra a un marco vacío es una <b>carga</b> y no cuenta como fallo.</p>
+    <p class="hint">Separa las páginas con comas o espacios. Un <b>fallo de página</b> es tanto el reemplazo como la carga inicial, como lo definió el profesor en la lección. Se muestran por separado para que puedas dar los dos números. Estados: <b>C</b> = carga inicial, <b>F</b> = fallo con reemplazo, <b>A</b> = acierto.</p>
   </div>
 
   <div class="card">
@@ -215,13 +215,14 @@ const REGLA = {
 };
 
 const EJEMPLOS = [
-  {rot:'M1 · Ejercicio de clase',          n:3, c:[2,3,2,4,5,3,4,8,7,4,3,2]},
-  {rot:'M2 · Muchos aciertos',             n:3, c:[1,2,3,1,4,1,2,5,1,2,3,1]},
-  {rot:'M3 · Los cuatro dan distinto',     n:3, c:[1,3,1,5,3,6,1,3,2,5,5,7,4,2]},
-  {rot:'M4 · Belady · 3 marcos',           n:3, c:[1,2,3,4,1,2,5,1,2,3,4,5]},
-  {rot:'M5 · Belady · 4 marcos (mismos)',  n:4, c:[1,2,3,4,1,2,5,1,2,3,4,5]},
-  {rot:'M6 · Bucle de 4 páginas',          n:3, c:[1,2,3,4,1,2,3,4,1,2,3,4]},
-  {rot:'M7 · Cadena del libro (20 refs)',  n:3, c:[7,0,1,2,0,3,0,4,2,3,0,3,2,1,2,0,1,7,0,1]}
+  {rot:'P1 · Profesor · FIFO y Óptimo',     n:3, c:[2,3,5,6,2,6,8,2,5,7,8,4]},
+  {rot:'P2 · Profesor · LRU y Clock',       n:3, c:[2,3,4,5,2,4,2,6,4,3]},
+  {rot:'M1 · Ejercicio viejo de clase',     n:3, c:[2,3,2,4,5,3,4,8,7,4,3,2]},
+  {rot:'M3 · Los cuatro dan distinto',      n:3, c:[1,3,1,5,3,6,1,3,2,5,5,7,4,2]},
+  {rot:'M4 · Belady · 3 marcos',            n:3, c:[1,2,3,4,1,2,5,1,2,3,4,5]},
+  {rot:'M5 · Belady · 4 marcos (mismos)',   n:4, c:[1,2,3,4,1,2,5,1,2,3,4,5]},
+  {rot:'M6 · Bucle de 4 páginas',           n:3, c:[1,2,3,4,1,2,3,4,1,2,3,4]},
+  {rot:'M7 · Cadena del libro (20 refs)',   n:3, c:[7,0,1,2,0,3,0,4,2,3,0,3,2,1,2,0,1,7,0,1]}
 ];
 
 let algoritmo = 'FIFO';
@@ -254,7 +255,7 @@ function simularMV(R, N, algo){
     let resultado, victima = null, kUsado = null;
 
     if(marco.indexOf(p) >= 0){
-      resultado = 'Acierto';
+      resultado = 'A';
       aciertos++;
       kUsado = marco.indexOf(p);
       if(algo === 'CLOCK') bit[kUsado] = 1;
@@ -280,8 +281,8 @@ function simularMV(R, N, algo){
           for(let i = 1; i < N; i++) if(uso[marco[i]] < uso[marco[k]]) k = i;
         }
       }
-      if(marco[k] === null){ resultado = 'Carga'; cargas++; }
-      else { resultado = 'Fallo'; victima = marco[k]; fallos++; }
+      if(marco[k] === null){ resultado = 'C'; cargas++; }
+      else { resultado = 'F'; victima = marco[k]; fallos++; }
       marco[k] = p;
       kUsado = k;
       if(algo === 'CLOCK') bit[k] = 0;
@@ -300,7 +301,7 @@ function simularMV(R, N, algo){
       return String(pg);
     });
 
-    out.push({t:t, ref:p, celdas:celdas, k:kUsado, punt:punt,
+    out.push({t:t, ref:p, celdas:celdas, k:kUsado, punt:punt, bits:bit.slice(),
               victima:victima, resultado:resultado,
               fallos:fallos, cargas:cargas, aciertos:aciertos});
   }
@@ -366,7 +367,7 @@ function tabla(hasta){
   };
 
   for(let i = 0; i < N; i++){
-    h += fila('Marco ' + i,
+    h += fila('M' + (i + 1),
       t => {
         const v = pasos[t].celdas[i];
         // la flecha del puntero va dentro del propio marco al que apunta
@@ -376,10 +377,12 @@ function tabla(hasta){
       t => (pasos[t].celdas[i] === null ? 'vac' : '') + (pasos[t].k === i ? ' nueva' : ''));
   }
 
-  h += fila('Víctima',   t => pasos[t].victima === null ? '' : pasos[t].victima);
+  if(algoritmo === 'CLOCK')
+    h += fila('Bits R', t => pasos[t].bits.join(''));
+  h += fila('Página retirada', t => pasos[t].victima === null ? '' : pasos[t].victima);
   h += fila('Resultado', t => pasos[t].resultado,
-                         t => 'res ' + (pasos[t].resultado === 'Fallo' ? 'fallo' :
-                              pasos[t].resultado === 'Carga' ? 'carga' : ''));
+                         t => 'res ' + (pasos[t].resultado === 'F' ? 'fallo' :
+                              pasos[t].resultado === 'C' ? 'carga' : ''));
   h += '</tbody></table>';
   return h;
 }
@@ -407,11 +410,11 @@ function render(){
 
   const ev = [];
   ev.push('Paso ' + u.t + ': se pide la página <b>' + u.ref + '</b>.');
-  if(u.resultado === 'Acierto'){
+  if(u.resultado === 'A'){
     ev.push('Ya estaba en el marco ' + u.k + '. <b>Acierto</b>, no se toca nada más.' +
             (algoritmo === 'CLOCK' ? ' Se le activa el bit de uso.' : '') +
             ((algoritmo === 'FIFO' || algoritmo === 'CLOCK') ? ' El puntero NO se mueve.' : ''));
-  }else if(u.resultado === 'Carga'){
+  }else if(u.resultado === 'C'){
     ev.push('No estaba, pero el marco ' + u.k + ' estaba vacío. Es una <b>carga</b>, no cuenta como fallo.');
   }else{
     ev.push('No estaba y no había marcos vacíos: sale <b>' + u.victima + '</b> del marco ' + u.k +
@@ -423,23 +426,30 @@ function render(){
   document.getElementById('eventos').innerHTML = ev.map(x => '<li>' + x + '</li>').join('');
 
   const L = datos.R.length;
+  // El profesor cuenta como FALLO TOTAL tanto los reemplazos como las cargas iniciales.
+  const totFallos = u.fallos + u.cargas;
+  const pct = x => (Math.round(x * 10000 / L) / 100).toFixed(2).replace('.', ',') + ' %';
   document.getElementById('metricas').innerHTML =
-    '<table class="xl"><thead><tr><th>Referencias</th><th>Fallos</th><th>Cargas</th><th>Aciertos</th></tr></thead>' +
-    '<tbody><tr><td>' + L + '</td><td class="fallo">' + u.fallos + '</td><td class="carga">' + u.cargas +
-    '</td><td>' + u.aciertos + '</td></tr></tbody></table>';
+    '<table class="xl"><thead><tr><th>Referencias</th><th>Reemplazos</th><th>Cargas iniciales</th>' +
+    '<th>Fallos totales</th><th>Aciertos</th></tr></thead><tbody><tr><td>' + L +
+    '</td><td>' + u.fallos + '</td><td>' + u.cargas + '</td><td class="fallo">' + totFallos +
+    '</td><td class="carga">' + u.aciertos + '</td></tr></tbody></table>';
   document.getElementById('tasa').innerHTML =
-    'Tasa de fallos = ' + u.fallos + ' / ' + L + ' = ' + (Math.round(u.fallos / L * 1e6) / 1e6) +
+    'TFP = ' + totFallos + ' / ' + L + ' &times; 100 = <b>' + pct(totFallos) + '</b>' +
+    ' &nbsp;·&nbsp; TAP = ' + u.aciertos + ' / ' + L + ' &times; 100 = <b>' + pct(u.aciertos) + '</b>' +
     (paso < pasos.length - 1 ? ' <span style="font-weight:400;color:var(--muted)">(parcial)</span>' : '');
 
-  let c = '<table class="xl"><thead><tr><th>Algoritmo</th><th>Fallos</th><th>Cargas</th><th>Aciertos</th><th>Tasa de fallos</th></tr></thead><tbody>';
+  let c = '<table class="xl"><thead><tr><th>Algoritmo</th><th>Referencias</th><th>Reemplazos</th>' +
+          '<th>Fallos totales</th><th>Aciertos</th><th>Tasa de fallos</th></tr></thead><tbody>';
   let mejor = Infinity;
-  ORDEN.forEach(a => { const tt = totales(datos.R, datos.N, a); if(tt.fallos < mejor) mejor = tt.fallos; });
+  ORDEN.forEach(a => { const tt = totales(datos.R, datos.N, a); mejor = Math.min(mejor, tt.fallos + tt.cargas); });
   ORDEN.forEach(a => {
     const tt = totales(datos.R, datos.N, a);
+    const tf = tt.fallos + tt.cargas;
     const act = (a === algoritmo) ? ' style="outline:2px solid var(--accent);outline-offset:-2px"' : '';
-    c += '<tr' + act + '><td><b>' + NOMBRE[a] + '</b></td><td' + (tt.fallos === mejor ? ' class="carga"' : '') +
-         '>' + tt.fallos + '</td><td>' + tt.cargas + '</td><td>' + tt.aciertos + '</td><td>' +
-         (Math.round(tt.fallos / L * 1e6) / 1e6) + '</td></tr>';
+    c += '<tr' + act + '><td><b>' + NOMBRE[a] + '</b></td><td>' + L + '</td><td>' + tt.fallos +
+         '</td><td' + (tf === mejor ? ' class="carga"' : '') + '>' + tf + '</td><td>' + tt.aciertos +
+         '</td><td>' + pct(tf) + '</td></tr>';
   });
   document.getElementById('comparacion').innerHTML = c + '</tbody></table>';
 }
