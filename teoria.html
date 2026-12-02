@@ -93,7 +93,7 @@
   <div class="top">
     <div>
       <h1>Cuestionario de Teoría</h1>
-      <p class="sub">Memoria virtual y planificación de disco &middot; 30 preguntas</p>
+      <p class="sub">Memoria virtual &middot; planificación de disco &middot; exclusión mutua e interbloqueos</p>
     </div>
     <button id="btnTema" type="button">Modo oscuro</button>
   </div>
@@ -113,9 +113,10 @@
     <div class="row">
       <label class="f">Tema
         <select id="tema">
-          <option value="todo">Los dos temas (30)</option>
-          <option value="mem">Solo memoria virtual (17)</option>
-          <option value="disco">Solo planificación de disco (13)</option>
+          <option value="todo">Los tres temas</option>
+          <option value="mem">Solo memoria virtual</option>
+          <option value="disco">Solo planificación de disco</option>
+          <option value="conc">Solo exclusión mutua e interbloqueos</option>
         </select>
       </label>
       <label class="chk"><input type="checkbox" id="mezclar" checked> Mezclar preguntas y opciones</label>
@@ -211,6 +212,72 @@ const BANCO = [
   o:['FIFO','LRU','Óptimo'],c:1,
   e:'Aproxima LRU usando un bit de referencia en vez de registrar el instante de cada uso.'},
 
+ {t:'conc',p:'Una condición de carrera existe cuando…',
+  o:['Dos procesos usan el mismo algoritmo','El resultado depende del orden en que las tareas acceden a datos compartidos','Un proceso consume demasiada CPU'],c:1,
+  e:'Depende del orden de acceso y de que la coordinación sea insuficiente. Una sentencia de alto nivel no es necesariamente atómica.'},
+ {t:'conc',p:'¿Cuáles son los tres requisitos de toda solución a la sección crítica?',
+  o:['Exclusión mutua, progreso y espera limitada','Exclusión mutua, prioridad y expropiación','Atomicidad, orden y paralelismo'],c:0,
+  e:'Exclusión mutua, progreso y espera limitada.'},
+ {t:'conc',p:'¿Qué requisito de la sección crítica aborda la inanición?',
+  o:['Exclusión mutua','Progreso','Espera limitada'],c:2,
+  e:'Espera limitada: debe haber un límite a cuántas veces otras tareas se adelantan a la que ya pidió entrar.'},
+ {t:'conc',p:'En un mutex, ¿quién es responsable de liberarlo?',
+  o:['Cualquier tarea','La tarea que lo adquirió','El sistema operativo automáticamente'],c:1,
+  e:'La tarea que lo adquiere debe liberarlo. Suspender un hilo no libera sus mutex.'},
+ {t:'conc',p:'Un semáforo binario para exclusión mutua se inicializa en…',
+  o:['Cero','Uno','El número de tareas'],c:1,
+  e:'En 1. Inicializado en 0 sirve para coordinar eventos, no para exclusión mutua.'},
+ {t:'conc',p:'La operación wait, o P, sobre un semáforo…',
+  o:['Devuelve un permiso','Solicita un permiso y espera si no puede obtenerlo','Destruye el semáforo'],c:1,
+  e:'wait (P) pide un permiso y bloquea si no hay. signal (V) devuelve uno y puede reanudar a quien esperaba.'},
+ {t:'conc',p:'Un semáforo contador sirve principalmente para…',
+  o:['Limitar el uso de varias unidades de un recurso','Proteger una sola variable','Medir el tiempo de espera'],c:0,
+  e:'Controla varias unidades de un recurso. Hay que verificar que los permisos pedidos y devueltos se balanceen.'},
+ {t:'conc',p:'En un monitor, la condición de espera debe comprobarse…',
+  o:['Una sola vez antes de esperar','Dentro de un ciclo','Después de liberar el monitor'],c:1,
+  e:'Dentro de un ciclo, porque al reanudarse la condición pudo cambiar otra vez.'},
+ {t:'conc',p:'Una espera activa o spinlock…',
+  o:['Suspende la tarea sin consumir CPU','Consulta repetidamente y consume CPU','Solo funciona con semáforos'],c:1,
+  e:'Consume CPU consultando. Sirve para esperas muy cortas; para las largas conviene la espera bloqueante.'},
+ {t:'conc',p:'Un interbloqueo es una situación en la que…',
+  o:['Un proceso consume todos los recursos','Cada tarea de un conjunto espera un recurso retenido por otra del mismo conjunto','Un proceso tarda mucho en terminar'],c:1,
+  e:'Nadie avanza porque todos esperan algo que otro del grupo retiene, y ninguno llega a liberarlo.'},
+ {t:'conc',p:'¿Cuántas condiciones de Coffman deben cumplirse para que haya interbloqueo?',
+  o:['Al menos una','Al menos dos','Las cuatro a la vez'],c:2,
+  e:'Las cuatro simultáneamente: exclusión mutua, retención y espera, ausencia de expropiación y espera circular.'},
+ {t:'conc',p:'¿Cuál de estas NO es una condición de Coffman?',
+  o:['Espera circular','Retención y espera','Prioridad fija'],c:2,
+  e:'Las cuatro son exclusión mutua, retención y espera, ausencia de expropiación y espera circular.'},
+ {t:'conc',p:'En un grafo de asignación, una arista de tarea hacia recurso significa…',
+  o:['Una solicitud','Una asignación','Una liberación'],c:0,
+  e:'Tarea → recurso es solicitud. Recurso → tarea es asignación.'},
+ {t:'conc',p:'Un ciclo en el grafo de asignación de recursos…',
+  o:['Siempre demuestra interbloqueo','Confirma interbloqueo solo si hay una instancia por tipo','Nunca significa nada'],c:1,
+  e:'Con una instancia por tipo el ciclo lo confirma. Con varias instancias solo indica posibilidad: hay que mirar unidades disponibles y solicitudes.'},
+ {t:'conc',p:'Si el grafo de asignación no tiene ciclos…',
+  o:['Hay interbloqueo seguro','No hay interbloqueo','No se puede concluir nada'],c:1,
+  e:'Sin ciclos no hay interbloqueo: el ciclo es condición necesaria.'},
+ {t:'conc',p:'El algoritmo del banquero es una estrategia de…',
+  o:['Prevención','Evitación','Detección y recuperación'],c:1,
+  e:'Evitación: analiza cada solicitud y solo la concede si el estado resultante conserva una secuencia segura.'},
+ {t:'conc',p:'¿Por qué el banquero puede posponer una solicitud aunque haya unidades disponibles?',
+  o:['Porque el proceso pidió más de su máximo','Porque el estado resultante sería inseguro','Porque ya existe un interbloqueo'],c:1,
+  e:'Que haya unidades no basta: si al conceder ningún proceso podría garantizar su finalización, el estado es inseguro. Eso no significa que ya haya interbloqueo.'},
+ {t:'conc',p:'Fijar un orden global de adquisición de bloqueos elimina…',
+  o:['La exclusión mutua','La espera circular','La ausencia de expropiación'],c:1,
+  e:'Elimina la espera circular. El costo es menos concurrencia y recursos retenidos sin usar.'},
+ {t:'conc',p:'Que una tarea actúe continuamente pero sin avanzar se llama…',
+  o:['Interbloqueo','Inanición','Bloqueo activo o livelock'],c:2,
+  e:'Livelock: hay actividad pero no progreso útil, como dos tareas que liberan y reintentan a la vez una y otra vez.'},
+ {t:'conc',p:'Que una tarea sea postergada indefinidamente mientras otras avanzan se llama…',
+  o:['Inanición','Interbloqueo','Condición de carrera'],c:0,
+  e:'Inanición. A diferencia del interbloqueo, el sistema sí avanza; lo que falla es que a esa tarea nunca le llega el turno.'},
+ {t:'conc',p:'Suspender un hilo o quitarle la CPU…',
+  o:['Libera automáticamente sus mutex','No libera sus mutex','Provoca siempre un interbloqueo'],c:1,
+  e:'No los libera. Por eso un hilo suspendido puede seguir bloqueando a los demás.'},
+ {t:'conc',p:'En el productor-consumidor, si el consumidor toma el mutex y luego espera en un búfer vacío…',
+  o:['El productor insertará sin problema','El consumidor bloquea el evento que él mismo necesita','El búfer se vacía solo'],c:1,
+  e:'Se queda con el mutex mientras espera, así que el productor no puede insertar y nunca llega la señal que el consumidor espera. Por eso el wait del semáforo va ANTES de tomar el mutex.'},
  {t:'disco',p:'El objetivo de la planificación de disco es…',
   o:['Minimizar el desplazamiento del brazo','Aumentar la capacidad del disco','Reducir el número de peticiones'],c:0,
   e:'Cada movimiento del brazo cuesta tiempo, así que se busca que recorra lo menos posible.'},
@@ -252,7 +319,7 @@ const BANCO = [
   e:'Si están todas del mismo lado y en orden, no hay nada que reordenar y los cinco pueden coincidir.'}
 ];
 
-const NOMBRE_TEMA = {mem:'Memoria virtual', disco:'Planificación de disco'};
+const NOMBRE_TEMA = {mem:'Memoria virtual', disco:'Planificación de disco', conc:'Exclusión mutua e interbloqueos'};
 
 let tanda = [];      // preguntas de esta ronda, ya mezcladas
 let i = 0;
